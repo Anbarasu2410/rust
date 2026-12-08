@@ -2624,6 +2624,33 @@ fn test_split_remainder_empty_iterators() {
     let mut it = ",a".rsplit_terminator(',');
     assert_eq!(it.remainder(), Some(",a"));
     assert_eq!(it.next(), Some("a"));
+    assert_eq!(it.remainder(), Some(""));
+    assert_eq!(it.next(), Some(""));
+    assert_eq!(it.remainder(), None);
+    assert_eq!(it.next(), None);
+
+    let mut it = "a,".rsplit_terminator(',');
+    assert_eq!(it.remainder(), Some("a,"));
+    assert_eq!(it.next(), Some("a"));
+    assert_eq!(it.remainder(), None);
+    assert_eq!(it.next(), None);
+
+    // Empty string with empty pattern `""` yields one item `""`
+    let mut it = "".split_terminator("");
+    assert_eq!(it.remainder(), Some(""));
+    assert_eq!(it.next(), Some(""));
+    assert_eq!(it.remainder(), None);
+    assert_eq!(it.next(), None);
+
+    let mut it = "".split_inclusive("");
+    assert_eq!(it.remainder(), Some(""));
+    assert_eq!(it.next(), Some(""));
+    assert_eq!(it.remainder(), None);
+    assert_eq!(it.next(), None);
+
+    let mut it = "".rsplit_terminator("");
+    assert_eq!(it.remainder(), Some(""));
+    assert_eq!(it.next(), Some(""));
     assert_eq!(it.remainder(), None);
     assert_eq!(it.next(), None);
 

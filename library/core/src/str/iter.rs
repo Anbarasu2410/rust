@@ -620,6 +620,7 @@ pub(super) struct SplitInternal<'a, P: Pattern> {
     pub(super) matcher: P::Searcher<'a>,
     pub(super) allow_trailing_empty: bool,
     pub(super) finished: bool,
+    pub(super) has_empty_match: bool,
 }
 
 impl<'a, P> fmt::Debug for SplitInternal<'a, P>
@@ -658,6 +659,7 @@ impl<'a, P: Pattern> SplitInternal<'a, P> {
         if self.finished {
             return None;
         }
+        self.has_empty_match = false;
 
         let haystack = self.matcher.haystack();
         match self.matcher.next_match() {
@@ -678,6 +680,7 @@ impl<'a, P: Pattern> SplitInternal<'a, P> {
         if self.finished {
             return None;
         }
+        self.has_empty_match = false;
 
         let haystack = self.matcher.haystack();
         match self.matcher.next_match() {
@@ -703,6 +706,7 @@ impl<'a, P: Pattern> SplitInternal<'a, P> {
         if self.finished {
             return None;
         }
+        self.has_empty_match = false;
 
         if !self.allow_trailing_empty {
             self.allow_trailing_empty = true;
@@ -744,6 +748,7 @@ impl<'a, P: Pattern> SplitInternal<'a, P> {
         if self.finished {
             return None;
         }
+        self.has_empty_match = false;
 
         if !self.allow_trailing_empty {
             self.allow_trailing_empty = true;
@@ -784,7 +789,9 @@ impl<'a, P: Pattern> SplitInternal<'a, P> {
     #[inline]
     fn remainder(&self) -> Option<&'a str> {
         // `Self::get_end` doesn't change `self.start`
-        if self.finished || (!self.allow_trailing_empty && self.start == self.end) {
+        if self.finished
+            || (!self.allow_trailing_empty && !self.has_empty_match && self.start == self.end)
+        {
             return None;
         }
 

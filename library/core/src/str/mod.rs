@@ -1688,12 +1688,15 @@ impl str {
     #[stable(feature = "rust1", since = "1.0.0")]
     #[inline]
     pub fn split<P: Pattern>(&self, pat: P) -> Split<'_, P> {
+        let has_empty_match = self.is_empty()
+            && matches!(pat.as_utf8_pattern(), Some(pattern::Utf8Pattern::StringPattern("")));
         Split(SplitInternal {
             start: 0,
             end: self.len(),
             matcher: pat.into_searcher(self),
             allow_trailing_empty: true,
             finished: false,
+            has_empty_match,
         })
     }
 
@@ -1729,12 +1732,15 @@ impl str {
     #[stable(feature = "split_inclusive", since = "1.51.0")]
     #[inline]
     pub fn split_inclusive<P: Pattern>(&self, pat: P) -> SplitInclusive<'_, P> {
+        let has_empty_match = self.is_empty()
+            && matches!(pat.as_utf8_pattern(), Some(pattern::Utf8Pattern::StringPattern("")));
         SplitInclusive(SplitInternal {
             start: 0,
             end: self.len(),
             matcher: pat.into_searcher(self),
             allow_trailing_empty: false,
             finished: false,
+            has_empty_match,
         })
     }
 
